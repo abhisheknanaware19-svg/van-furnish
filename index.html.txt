@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>VanLife Designer Pro</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f0f0f0;
+}
+
+#topbar{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 20px;
+    background:#222;
+    color:white;
+    align-items:center;
+}
+
+#shop{
+    padding:10px;
+    background:#ddd;
+    display:none;
+}
+
+button{
+    padding:8px 15px;
+    margin-right:10px;
+    cursor:pointer;
+}
+
+#designArea{
+    width:100%;
+    height:80vh;
+    background:#ccc;
+    position:relative;
+    overflow:hidden;
+}
+
+.furniture{
+    width:120px;
+    position:absolute;
+    cursor:move;
+    transition:0.2s;
+}
+</style>
+</head>
+
+<body>
+
+<div id="topbar">
+    <h3>Money: Unlimited 💰</h3>
+    <div>
+        <input type="color" id="colorPicker">
+        <button onclick="applyColor()">Apply Color</button>
+        <button onclick="toggleShop()">Open Shop</button>
+    </div>
+</div>
+
+<div id="shop">
+    <button onclick="addItem('bed')">Add Bed</button>
+    <button onclick="addItem('table')">Add Table</button>
+</div>
+
+<div id="designArea"></div>
+
+<script>
+
+let selectedItem = null;
+
+function toggleShop(){
+    let shop = document.getElementById("shop");
+    shop.style.display = shop.style.display === "none" ? "block" : "none";
+}
+
+function addItem(type){
+
+    let div = document.createElement("div");
+    div.classList.add("furniture");
+    div.style.left = "50px";
+    div.style.top = "50px";
+    div.style.background = "#8B4513";  // default wood color
+
+    if(type === "bed"){
+        div.style.width = "150px";
+        div.style.height = "80px";
+    }
+
+    if(type === "table"){
+        div.style.width = "100px";
+        div.style.height = "100px";
+    }
+
+    makeDraggable(div);
+
+    div.onclick = function(){
+        selectedItem = div;
+        alert("Furniture Selected 🎨");
+    };
+
+    document.getElementById("designArea").appendChild(div);
+}
+
+function makeDraggable(element){
+
+    element.onmousedown = function(e){
+
+        selectedItem = element;
+
+        let shiftX = e.clientX - element.getBoundingClientRect().left;
+        let shiftY = e.clientY - element.getBoundingClientRect().top;
+
+        function moveAt(pageX, pageY){
+            element.style.left = pageX - shiftX + 'px';
+            element.style.top = pageY - shiftY + 'px';
+        }
+
+        function onMouseMove(e){
+            moveAt(e.pageX, e.pageY);
+        }
+
+        document.addEventListener('mousemove', onMouseMove);
+
+        document.onmouseup = function(){
+            document.removeEventListener('mousemove', onMouseMove);
+            document.onmouseup = null;
+        };
+    };
+
+    element.ondragstart = function(){
+        return false;
+    };
+}
+
+function applyColor(){
+    if(selectedItem){
+        let color = document.getElementById("colorPicker").value;
+        selectedItem.style.background = color;
+    }else{
+        alert("Select furniture first!");
+    }
+}
+
+</script>
+
+</body>
+</html>
